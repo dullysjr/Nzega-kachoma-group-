@@ -1,0 +1,41 @@
+const $=id=>document.getElementById(id);let currentUser=null;
+const money=n=>"TSh "+Number(n||0).toLocaleString("en-US");
+async function api(url,options={}){const r=await fetch(url,{headers:{"Content-Type":"application/json"},...options});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Hitilafu imetokea.");return d}
+function showApp(u){currentUser=u;$("loginView").classList.add("hidden");$("registerCard").classList.add("hidden");$("appView").classList.remove("hidden");$("sideName").textContent=u.name;$("welcomeName").textContent=u.name;$("avatar").textContent=u.name[0].toUpperCase();$("sideRole").textContent=u.role==="admin"?"Msimamizi":"Mwanachama";document.querySelectorAll(".admin-only").forEach(x=>x.classList.toggle("hidden",u.role!=="admin"));document.querySelectorAll(".member-only").forEach(x=>x.classList.toggle("hidden",u.role!=="member"));loadAll()}
+function showLogin(){$("appView").classList.add("hidden");$("loginView").classList.remove("hidden");$("registerCard").classList.add("hidden")}
+async function loadAll(){await Promise.all([loadSummary(),loadContributions(),loadPaymentRequests()]);if(currentUser.role==="admin"){await loadMembers();await loadPending()}else{$("membersPage").classList.add("hidden")}}
+async function loadSummary(){const d=await api("/api/summary");$("statMembers").textContent=d.members;$("statActive").textContent=d.members;$("statTotal").textContent=money(d.total);$("statPayments").textContent=money(d.own)}
+async function loadMembers(){const rows=await api("/api/members");$("membersBody").innerHTML="";if(!rows.length)$("membersBody").innerHTML='<tr><td colspan="5">Hakuna wanachama bado.</td></tr>';rows.forEach(m=>{const tr=document.createElement("tr");tr.innerHTML=`<td><b>${esc(m.full_name)}</b></td><td>${esc(m.phone||"—")}</td><td>${esc(m.email||"—")}</td><td><span class="status">${esc(m.status)}</span></td><td><button class="delete" data-delete="${m.id}">Futa</button></td>`;$("membersBody").appendChild(tr)});$("memberSelect").innerHTML=rows.map(m=>`<option value="${m.id}">${esc(m.full_name)}</option>`).join("")}
+async function loadPending(){const rows=await api("/api/pending");$("pendingBody").innerHTML="";if(!rows.length)$("pendingBody").innerHTML='<tr><td colspan="4">Hakuna maombi yanayosubiri.</td></tr>';rows.forEach(u=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${esc(u.name)}</td><td>${esc(u.phone)}</td><td>${esc(u.created_at)}</td><td><button class="primary" data-approve="${u.id}">Idhinisha</button></td>`;$("pendingBody").appendChild(tr)})}
+async function loadContributions(){const rows=await api("/api/contributions");$("contributionsBody").innerHTML="";if(!rows.length)$("contributionsBody").innerHTML='<tr><td colspan="4">Hakuna michango bado.</td></tr>';rows.forEach(c=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${esc(c.full_name)}</td><td><b>${money(c.amount)}</b></td><td>${esc(c.paid_on)}</td><td>${esc(c.note||"—")}</td>`;$("contributionsBody").appendChild(tr)})}
+
+async function loadPaymentRequests(){
+ const rows=await api("/api/payment-requests");
+ const body=$("paymentRequestsBody");
+ if(currentUser.role==="admin"){
+  body.innerHTML="";
+  const pending=rows.filter(r=>r.status==="pending");
+  if(!pending.length)body.innerHTML='<tr><td colspan="7">Hakuna malipo yanayosubiri uthibitisho.</td></tr>';
+  pending.forEach(r=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${esc(r.member_name)}</td><td><b>${money(r.amount)}</b></td><td>${esc(r.method)}</td><td>${esc(r.payer_phone)}</td><td>${esc(r.reference)}</td><td>${esc(r.created_at)}</td><td><button class="primary" data-payment-approve="${r.id}">Thibitisha</button> <button class="delete" data-payment-reject="${r.id}">Kataa</button></td>`;body.appendChild(tr)});
+ }else{
+  const panel=$("myPaymentHistory");
+  if(panel){panel.innerHTML="";if(!rows.length)panel.textContent="Bado hujawasilisha taarifa za malipo.";rows.forEach(r=>{const item=document.createElement("div");item.className="payment-history-item";const status=r.status==="approved"?"Imethibitishwa":r.status==="rejected"?"Imekataliwa":"Inasubiri";item.innerHTML=`<b>${money(r.amount)} · ${esc(r.method)}</b><span>${esc(r.reference)} · ${esc(r.created_at)}</span><strong>${status}</strong>${r.review_note?`<small>${esc(r.review_note)}</small>`:""}`;panel.appendChild(item)})}
+ }
+}
+
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function navigate(p){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$(p+"Page").classList.remove("hidden");document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===p));$("pageTitle").textContent=({dashboard:"Dashboard",members:"Wanachama",contributions:"Michango",approvals:"Maombi ya usajili"})[p]}
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.goto)));
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginError").textContent="";try{const d=await api("/api/login",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});showApp(d.user)}catch(x){$("loginError").textContent=x.message}});
+$("showRegister").onclick=()=>{$("loginView").classList.add("hidden");$("registerCard").classList.remove("hidden")};$("backLogin").onclick=showLogin;
+$("registerForm").addEventListener("submit",async e=>{e.preventDefault();const msg=$("registerMessage");msg.textContent="";try{const d=await api("/api/register",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});msg.textContent=d.message;msg.style.color="#159d76";e.target.reset()}catch(x){msg.textContent=x.message;msg.style.color="#dc4659"}});
+$("logoutBtn").onclick=async()=>{await api("/api/logout",{method:"POST"});currentUser=null;showLogin()};
+$("addMemberBtn").onclick=()=>$("memberDialog").showModal();$("addContributionBtn").onclick=async()=>{await loadMembers();$("contributionDialog").showModal()};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+$("memberForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/members",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});e.target.reset();$("memberDialog").close();await loadAll()}catch(x){$("memberError").textContent=x.message}});
+$("paymentForm").addEventListener("submit",async e=>{e.preventDefault();const msg=$("paymentMessage");msg.textContent="";try{const d=await api("/api/payment-requests",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});msg.textContent=d.message;msg.style.color="#159d76";e.target.reset();await loadPaymentRequests()}catch(x){msg.textContent=x.message;msg.style.color="#dc4659"}});
+$("paymentRequestsBody").addEventListener("click",async e=>{const approve=e.target.dataset.paymentApprove,reject=e.target.dataset.paymentReject;const id=approve||reject;if(!id)return;let note="";if(reject){note=prompt("Sababu ya kukataa malipo (hiari):")??"cancel";if(note==="cancel")return}if(!confirm(approve?"Umekagua na kuthibitisha kuwa fedha zimeingia?":"Unataka kukataa ombi hili?"))return;try{await api("/api/payment-requests/"+id+"/review",{method:"POST",body:JSON.stringify({decision:approve?"approve":"reject",note})});await loadAll()}catch(x){alert(x.message)}});
+$("contributionForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/contributions",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});e.target.reset();$("contributionDialog").close();await loadAll()}catch(x){$("contributionError").textContent=x.message}});
+$("membersBody").addEventListener("click",async e=>{const id=e.target.dataset.delete;if(id&&confirm("Una uhakika?")){await api("/api/members/"+id,{method:"DELETE"});await loadAll()}});
+$("pendingBody").addEventListener("click",async e=>{const id=e.target.dataset.approve;if(id){await api("/api/approve/"+id,{method:"POST"});await loadPending()}});
+api("/api/me").then(d=>d.user?showApp(d.user):showLogin()).catch(showLogin);if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});

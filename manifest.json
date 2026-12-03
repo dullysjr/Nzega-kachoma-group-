@@ -1,0 +1,9 @@
+{
+  "name": "Nzega Kachoma Group",
+  "short_name": "Nzega Group",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f7fc",
+  "theme_color": "#6548f5",
+  "description": "Mfumo wa kusimamia wanachama na michango"
+}

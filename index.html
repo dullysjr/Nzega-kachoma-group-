@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5b3df5"><meta name="description" content="Mfumo wa wanachama wa Nzega Kachoma Group">
+<link rel="manifest" href="/manifest.json"><link rel="stylesheet" href="/style.css">
+<title>Nzega Kachoma Group</title>
+</head>
+<body>
+<div id="loginView" class="login-wrap">
+  <section class="login-card">
+    <div class="brand-mark">NK</div>
+    <p class="eyebrow">MEMBER MANAGEMENT SYSTEM</p>
+    <h1>Nzega Kachoma<br><span>Group</span></h1>
+    <p class="muted">Karibu kwenye mfumo wa wanachama</p>
+    <form id="loginForm">
+      <label>Namba ya simu<input name="phone" autocomplete="tel" placeholder="Mfano 07XXXXXXXX" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" placeholder="Weka password" required></label>
+      <button class="primary full">Ingia kwenye mfumo</button><button type="button" class="secondary full" id="showRegister">Jisajili kama mwanachama</button>
+      <p id="loginError" class="error"></p>
+    </form>
+    <small>Ufikiaji unahitaji akaunti iliyoidhinishwa na msimamizi.</small>
+  </section>
+  <section class="login-card hidden" id="registerCard">
+    <div class="brand-mark">NK</div><p class="eyebrow">USAJILI WA MWANACHAMA</p><h1>Jiunge na <span>kikundi</span></h1>
+    <form id="registerForm"><label>Jina kamili<input name="name" required></label><label>Namba ya simu<input name="phone" type="tel" required placeholder="07XXXXXXXX"></label><label>Tengeneza password<input name="password" type="password" minlength="8" required></label><button class="primary full">Tuma ombi la usajili</button><button type="button" class="secondary full" id="backLogin">Rudi Login</button><p id="registerMessage" class="error"></p></form>
+  </section>
+</div>
+
+<div id="appView" class="app hidden">
+  <aside class="sidebar">
+    <div class="side-brand"><div class="brand-mark small">NK</div><div><b>Nzega Kachoma</b><small>GROUP PORTAL</small></div></div>
+    <nav>
+      <button class="nav active" data-page="dashboard">▦ <span>Dashboard</span></button>
+      <button class="nav admin-only" data-page="members">♙ <span>Wanachama</span></button><button class="nav admin-only" data-page="approvals">✓ <span>Maombi ya usajili</span></button>
+      <button class="nav" data-page="contributions">◈ <span>Michango</span></button>
+    </nav>
+    <div class="side-bottom"><span class="avatar" id="avatar">D</span><div class="user-meta"><b id="sideName">Dullysjr</b><small id="sideRole">Admin</small></div><button id="logoutBtn" title="Toka">↪</button></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><p class="eyebrow">NZega Kachoma Group</p><h2 id="pageTitle">Dashboard</h2></div><span class="online">● Mfumo uko tayari</span></header>
+    <section id="dashboardPage" class="page">
+      <div class="welcome"><div><p class="eyebrow light">MUHTASARI WA KIKUNDI</p><h1>Habari, <span id="welcomeName">Dullysjr</span> 👋</h1><p>Huu hapa muhtasari wa shughuli za kikundi chako.</p></div><div class="welcome-icon">✦</div></div>
+      <div class="stats">
+        <article class="stat purple"><span>Jumla ya wanachama</span><b id="statMembers">0</b><small>Waliosajiliwa</small></article>
+        <article class="stat blue"><span>Wanachama hai</span><b id="statActive">0</b><small>Hali ya uanachama</small></article>
+        <article class="stat orange"><span>Michango yote</span><b id="statTotal">TSh 0</b><small>Jumla iliyorekodiwa</small></article>
+        <article class="stat green"><span>Malipo yaliyorekodiwa</span><b id="statPayments">0</b><small>Idadi ya miamala</small></article>
+      </div>
+      <div class="panel"><div class="panel-head"><div><h3>Karibu kwenye Members Hub</h3><p>Chagua sehemu kwenye menyu kuanza kusimamia kikundi.</p></div><span class="pill">● Active</span></div><div class="quick-links"><button data-goto="members">＋ Sajili mwanachama</button><button data-goto="contributions">＋ Rekodi mchango</button></div></div>
+    </section>
+    <section id="approvalsPage" class="page hidden"><div class="panel"><div class="panel-head"><div><h3>Maombi ya usajili</h3><p>Idhinisha wanachama wapya kabla hawajaingia.</p></div></div><div class="table-wrap"><table><thead><tr><th>Jina</th><th>Simu</th><th>Tarehe</th><th></th></tr></thead><tbody id="pendingBody"></tbody></table></div></div></section>
+    <section id="membersPage" class="page hidden">
+      <div class="panel"><div class="panel-head"><div><h3>Orodha ya wanachama</h3><p>Wanachama wote waliosajiliwa kwenye kikundi.</p></div><button class="primary admin-only" id="addMemberBtn">＋ Mwanachama</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Jina</th><th>Simu</th><th>Email</th><th>Hali</th><th></th></tr></thead><tbody id="membersBody"><tr><td colspan="5">Hakuna taarifa bado.</td></tr></tbody></table></div></div>
+    </section>
+    <section id="contributionsPage" class="page hidden">
+      <div class="panel member-only" id="paymentFormPanel">
+        <div class="panel-head"><div><h3>Wasilisha mchango wako</h3><p>Chagua mtandao, weka kiasi chochote na taarifa za muamala. Admin atathibitisha baada ya kukagua malipo.</p></div></div>
+        <form id="paymentForm" class="payment-form">
+          <label>Mtandao wa malipo<select name="method" required><option value="">Chagua mtandao</option><option>M-Pesa</option><option>Tigo Pesa</option><option>Airtel Money</option></select></label>
+          <label>Kiasi (TSh)<input name="amount" type="number" min="1" step="1" placeholder="Mfano 5000" required></label>
+          <label>Namba ya simu uliyotumia<input name="payer_phone" type="tel" placeholder="07XXXXXXXX" required></label>
+          <label>Namba ya kumbukumbu ya muamala<input name="reference" placeholder="Weka transaction ID" required></label>
+          <button class="primary">Tuma taarifa za malipo</button><p id="paymentMessage" class="error"></p>
+        </form><h4>Hali ya taarifa zako za malipo</h4><div id="myPaymentHistory" class="payment-history"></div>
+      </div>
+      <div class="panel admin-only" id="paymentReviewPanel">
+        <div class="panel-head"><div><h3>Malipo yanayosubiri uthibitisho</h3><p>Kagua taarifa na uthibitishe tu baada ya kuona fedha zimeingia kwenye akaunti ya kikundi.</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Mwanachama</th><th>Kiasi</th><th>Mtandao</th><th>Simu</th><th>Muamala</th><th>Tarehe</th><th>Uamuzi</th></tr></thead><tbody id="paymentRequestsBody"></tbody></table></div>
+      </div>
+      <div class="panel"><div class="panel-head"><div><h3>Historia ya michango</h3><p>Michango iliyothibitishwa pekee ndiyo inahesabiwa kwenye jumla.</p></div><button class="primary admin-only" id="addContributionBtn">＋ Rekodi mchango</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Mwanachama</th><th>Kiasi</th><th>Tarehe</th><th>Maelezo</th></tr></thead><tbody id="contributionsBody"><tr><td colspan="4">Hakuna michango bado.</td></tr></tbody></table></div></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="memberDialog"><form id="memberForm" method="dialog"><div class="dialog-head"><h3>Sajili mwanachama</h3><button type="button" class="x" data-close>×</button></div><label>Jina kamili<input name="full_name" required></label><label>Namba ya simu<input name="phone" type="tel"></label><label>Email<input name="email" type="email"></label><div class="dialog-actions"><button type="button" class="secondary" data-close>Ghairi</button><button class="primary">Hifadhi</button></div><p class="error" id="memberError"></p></form></dialog>
+<dialog id="contributionDialog"><form id="contributionForm" method="dialog"><div class="dialog-head"><h3>Rekodi mchango</h3><button type="button" class="x" data-close>×</button></div><label>Mwanachama<select name="member_id" id="memberSelect" required></select></label><label>Kiasi (TSh)<input name="amount" type="number" min="1" step="1" required></label><label>Tarehe<input name="paid_on" type="date"></label><label>Maelezo<input name="note"></label><div class="dialog-actions"><button type="button" class="secondary" data-close>Ghairi</button><button class="primary">Hifadhi</button></div><p class="error" id="contributionError"></p></form></dialog>
+<script src="/app.js"></script>
+</body></html>
